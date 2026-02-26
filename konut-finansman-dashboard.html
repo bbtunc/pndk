@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KİPTAŞ Pendik — Konut Finansman Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0c0f;
+  --surface: #111418;
+  --surface2: #181c22;
+  --border: #252a32;
+  --accent: #e8b14a;
+  --accent2: #4a9ee8;
+  --accent3: #4ae897;
+  --accent4: #e84a6a;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --display: 'Bebas Neue', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  min-height: 100vh;
+}
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.logo span { color: var(--text); }
+.header-meta { display:flex; gap:24px; align-items:center; }
+.badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+/* NAV */
+.nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-btn {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 14px 20px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* MAIN */
+.main { padding: 28px 32px; max-width: 1600px; margin: 0 auto; }
+
+/* TAB PANELS */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* KPI ROW */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:2px;
+  background: var(--kpi-color, var(--accent));
+}
+.kpi-label { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:8px; font-family:var(--mono); }
+.kpi-value { font-family:var(--display); font-size:28px; letter-spacing:1px; color:var(--kpi-color, var(--accent)); }
+.kpi-sub { font-size:11px; color:var(--muted); margin-top:4px; font-family:var(--mono); }
+
+/* SECTIONS */
+.section-title {
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+
+/* GRID LAYOUTS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 24px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+.card-title { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:14px; font-family:var(--mono); }
+.full-width { grid-column: 1 / -1; }
+
+/* SCENARIO CARDS */
+.scenario-grid { display: grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-bottom:24px; }
+.scenario-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 22px;
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.scenario-card:hover { border-color: var(--accent); }
+.scenario-card.best { border-color: var(--accent3); }
+.scenario-card .sc-tag {
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--accent3);
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:8px;
+}
+.scenario-card h3 { font-family:var(--display); font-size:20px; letter-spacing:1px; margin-bottom:16px; }
+.scenario-card .sc-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); }
+.scenario-card .sc-row:last-child { border:none; }
+.scenario-card .sc-row .lbl { color:var(--muted); font-size:12px; }
+.scenario-card .sc-row .val { font-family:var(--mono); font-size:13px; }
+.sc-main { font-family:var(--display); font-size:32px; color:var(--accent); margin-bottom:14px; line-height:1; }
+.sc-sub { font-size:11px; color:var(--muted); font-family:var(--mono); margin-bottom:14px; }
+
+/* CALCULATOR */
+.calc-grid { display:grid; grid-template-columns:380px 1fr; gap:24px; margin-bottom:24px; }
+.form-group { margin-bottom:16px; }
+.form-label { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); font-family:var(--mono); margin-bottom:6px; display:block; }
+.form-input, .form-select {
+  width:100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  outline:none;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent); }
+.form-select option { background: var(--surface2); }
+.range-wrap { display:flex; align-items:center; gap:12px; }
+.range-wrap input[type=range] { flex:1; accent-color:var(--accent); }
+.range-val { font-family:var(--mono); font-size:13px; color:var(--accent); min-width:60px; text-align:right; }
+.calc-result {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 24px;
+}
+.result-big { font-family:var(--display); font-size:48px; color:var(--accent); letter-spacing:2px; line-height:1; margin-bottom:6px; }
+.result-label { font-size:12px; color:var(--muted); font-family:var(--mono); margin-bottom:24px; }
+.result-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.result-item { background:var(--surface); border-radius:6px; padding:14px; border:1px solid var(--border); }
+.result-item .r-lbl { font-size:11px; color:var(--muted); font-family:var(--mono); text-transform:uppercase; margin-bottom:4px; }
+.result-item .r-val { font-family:var(--mono); font-size:15px; color:var(--text); }
+
+/* AMORTIZATION TABLE */
+.amort-table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px; }
+.amort-table th { padding:8px 12px; text-align:left; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-size:10px; border-bottom:1px solid var(--border); }
+.amort-table td { padding:8px 12px; border-bottom:1px solid var(--border); }
+.amort-table tr:hover td { background:var(--surface2); }
+.amort-table .principal { color:var(--accent2); }
+.amort-table .interest { color:var(--accent4); }
+.amort-table .balance { color:var(--muted); }
+.amort-scroll { max-height:360px; overflow-y:auto; }
+.amort-scroll::-webkit-scrollbar { width:4px; }
+.amort-scroll::-webkit-scrollbar-track { background:var(--surface); }
+.amort-scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* APARTMENT TABLE */
+.apt-table { width:100%; border-collapse:collapse; font-size:12px; }
+.apt-table th { padding:10px 12px; text-align:left; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-size:10px; font-family:var(--mono); border-bottom:2px solid var(--border); white-space:nowrap; }
+.apt-table td { padding:9px 12px; border-bottom:1px solid var(--border); }
+.apt-table tr:hover td { background:var(--surface2); }
+.apt-table .tip-badge {
+  font-family:var(--mono);
+  font-size:10px;
+  padding:2px 7px;
+  border-radius:3px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  white-space:nowrap;
+}
+.tip-3p1 { border-color: var(--accent) !important; color: var(--accent); }
+.tip-2p1 { border-color: var(--accent2) !important; color: var(--accent2); }
+.tip-4p1 { border-color: var(--accent3) !important; color: var(--accent3); }
+.filter-row { display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+.filter-btn {
+  font-family:var(--mono);
+  font-size:11px;
+  padding:6px 14px;
+  border-radius:4px;
+  border:1px solid var(--border);
+  background:none;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all 0.2s;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.filter-btn:hover, .filter-btn.active { border-color:var(--accent); color:var(--accent); }
+
+/* COMPARISON */
+.comp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+.comp-card {
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:18px;
+}
+.comp-card .cc-title { font-size:11px; color:var(--muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+.comp-card .cc-val { font-family:var(--display); font-size:26px; margin-bottom:4px; }
+.comp-card .cc-sub { font-size:11px; color:var(--muted); font-family:var(--mono); }
+.green { color:var(--accent3) !important; }
+.yellow { color:var(--accent) !important; }
+.blue { color:var(--accent2) !important; }
+.red { color:var(--accent4) !important; }
+
+/* PIE DONUT */
+.chart-wrap { position:relative; height:240px; }
+
+/* MARKET */
+.market-table { width:100%; border-collapse:collapse; font-size:12px; }
+.market-table th { padding:8px 12px; text-align:left; color:var(--muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:1px; font-size:10px; border-bottom:1px solid var(--border); }
+.market-table td { padding:8px 12px; border-bottom:1px solid var(--border); font-family:var(--mono); }
+.market-table tr:hover td { background:var(--surface2); }
+.tag-marka { display:inline-block; padding:2px 8px; border-radius:3px; font-size:10px; background:var(--surface2); border:1px solid var(--border); }
+
+/* SEPARATOR */
+.sep { height:1px; background:var(--border); margin:24px 0; }
+
+/* INFO BOX */
+.info-box {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;
+  padding:14px 18px;
+  margin-bottom:20px;
+  font-size:13px;
+  line-height:1.6;
+}
+.info-box.info { border-left-color: var(--accent2); }
+.info-box.success { border-left-color: var(--accent3); }
+.info-box.danger { border-left-color: var(--accent4); }
+
+/* RECOMMENDATION */
+.rec-card {
+  background:linear-gradient(135deg, #111418, #15191f);
+  border:1px solid var(--accent);
+  border-radius:8px;
+  padding:24px;
+  margin-bottom:24px;
+}
+.rec-card h2 { font-family:var(--display); font-size:22px; letter-spacing:2px; color:var(--accent); margin-bottom:12px; }
+.rec-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); align-items:start; }
+.rec-item:last-child { border:none; }
+.rec-num { font-family:var(--display); font-size:20px; color:var(--accent); min-width:30px; }
+.rec-text { font-size:13px; line-height:1.6; }
+.rec-text strong { color:var(--accent); }
+
+/* MACRO TABLE */
+.macro-table { width:100%; border-collapse:collapse; font-size:12px; }
+.macro-table th { padding:8px 12px; text-align:right; color:var(--muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:1px; font-size:10px; border-bottom:1px solid var(--border); }
+.macro-table th:first-child { text-align:left; }
+.macro-table td { padding:8px 12px; border-bottom:1px solid var(--border); text-align:right; font-family:var(--mono); }
+.macro-table td:first-child { text-align:left; color:var(--muted); }
+.macro-table tr:hover td { background:var(--surface2); }
+
+/* RESPONSIVE */
+@media (max-width:900px) {
+  .grid-2, .grid-3, .grid-1-2, .calc-grid, .scenario-grid, .comp-grid { grid-template-columns:1fr; }
+  .main { padding:16px; }
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.tab-panel.active { animation: fadeUp 0.3s ease; }
+
+/* PROGRESS BAR */
+.progress-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:6px; }
+.progress-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
+
+/* TOOLTIP */
+[data-tip] { position:relative; cursor:help; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position:absolute;
+  bottom:calc(100% + 6px);
+  left:50%;
+  transform:translateX(-50%);
+  background:#1e2330;
+  border:1px solid var(--border);
+  padding:6px 10px;
+  border-radius:4px;
+  font-size:11px;
+  white-space:nowrap;
+  z-index:1000;
+  font-family:var(--mono);
+  color:var(--text);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">KİPTAŞ <span>PENDİK</span></div>
+    <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:3px;">ARKATLI EVLER — FİNANSMAN ANALİZ PLATFORMU</div>
+  </div>
+  <div class="header-meta">
+    <div class="badge">📊 STOK: 113 DAİRE</div>
+    <div class="badge">💰 SÖZLEŞME: 15.12.2023</div>
+    <div class="badge" style="color:var(--accent);border-color:var(--accent);">$ KUR: 43.83 ₺</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('genel')">📊 Genel Bakış</button>
+  <button class="nav-btn" onclick="switchTab('hesap')">🧮 Kredi Hesaplama</button>
+  <button class="nav-btn" onclick="switchTab('senaryolar')">🎯 Senaryolar</button>
+  <button class="nav-btn" onclick="switchTab('daireler')">🏠 Daire Envanteri</button>
+  <button class="nav-btn" onclick="switchTab('piyasa')">📈 Piyasa Karşılaştırma</button>
+  <button class="nav-btn" onclick="switchTab('makro')">💹 Makro Veriler</button>
+  <button class="nav-btn" onclick="switchTab('tavsiye')">⭐ Tavsiye & Özet</button>
+</div>
+
+<div class="main">
+
+<!-- ============ GENEL BAKIŞ ============ -->
+<div id="tab-genel" class="tab-panel active">
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--accent)">
+      <div class="kpi-label">Ortalama Liste Fiyatı</div>
+      <div class="kpi-value">8.94M</div>
+      <div class="kpi-sub">₺ — 2023 Satış Fiyatı</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent2)">
+      <div class="kpi-label">2025 Ekspertiz Değeri</div>
+      <div class="kpi-value">11.95M</div>
+      <div class="kpi-sub">₺ — 3+1 TİP A (A1-36)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent3)">
+      <div class="kpi-label">Değer Artışı</div>
+      <div class="kpi-value">+33.7%</div>
+      <div class="kpi-sub">2023→2025 Nominal Reel Kar</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent)">
+      <div class="kpi-label">Banka Faiz Oranı</div>
+      <div class="kpi-value">%2.49</div>
+      <div class="kpi-sub">Güncel Konut Kredisi (Aylık)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent4)">
+      <div class="kpi-label">Uyarlanmış Oran</div>
+      <div class="kpi-value">%0.59</div>
+      <div class="kpi-sub">Proje Finansman Modeli</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent2)">
+      <div class="kpi-label">Ortalama m²</div>
+      <div class="kpi-value">146.6</div>
+      <div class="kpi-sub">m² — 3+1 Tip A Brüt Alan</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Finansman Modeli Karşılaştırması — Aylık Taksit</div>
+      <canvas id="chartMonthly" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Toplam Geri Ödeme — Faiz Yükü Dağılımı</div>
+      <canvas id="chartTotal" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Ödeme Yapısı Dağılımı (Mevcut Model)</div>
+      <div class="chart-wrap">
+        <canvas id="chartPie"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kur Değişimi — Dolar (₺)</div>
+      <canvas id="chartKur" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">TÜFE Aylık Değişimi (%)</div>
+      <canvas id="chartTufe" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="info-box success">
+    <strong>✅ Kritik Bulgu:</strong> 2023 Aralık'ta sözleşme imzalanan daireler, 2025 ekspertiz değerlerine göre %33-40 değer kazandı. Aynı dönemde TL %97.2 değer kaybederken, projenin reel dolar bazlı fiyatlaması bu kaybı önemli ölçüde absorbe etti.
+  </div>
+</div>
+
+<!-- ============ KREDİ HESAPLAMA ============ -->
+<div id="tab-hesap" class="tab-panel">
+  <div class="info-box">
+    <strong>💡 Kredi Hesaplama Aracı:</strong> Daire değerini, peşinat oranını, faiz ve vadeyi ayarlayarak gerçek zamanlı kredi hesabı yapın. Amortisasyon tablosu otomatik oluşturulur.
+  </div>
+
+  <div class="calc-grid">
+    <div class="card">
+      <div class="card-title">Kredi Parametreleri</div>
+      
+      <div class="form-group">
+        <label class="form-label">Daire Fiyatı (₺)</label>
+        <input type="number" id="inpFiyat" class="form-input" value="11951000" step="100000" oninput="hesapla()">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Peşinat Oranı</label>
+        <div class="range-wrap">
+          <input type="range" id="inpPesinat" min="10" max="70" value="30" step="5" oninput="hesapla()">
+          <div class="range-val" id="lblPesinat">%30</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--accent);margin-top:4px;" id="lblPesinatTL">= 3.585.300 ₺</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Aylık Faiz Oranı (%)</label>
+        <div class="range-wrap">
+          <input type="range" id="inpFaiz" min="0.3" max="3.5" value="2.49" step="0.01" oninput="hesapla()">
+          <div class="range-val" id="lblFaiz">%2.49</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px;" id="lblFaizYillik">Yıllık: %29.88</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Vade (Ay)</label>
+        <div class="range-wrap">
+          <input type="range" id="inpVade" min="12" max="240" value="72" step="12" oninput="hesapla()">
+          <div class="range-val" id="lblVade">72 Ay</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px;" id="lblVadeYil">= 6 Yıl</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Hızlı Faiz Seçimi</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="filter-btn" onclick="setFaiz(0.59)">%0.59 Proje</button>
+          <button class="filter-btn active" onclick="setFaiz(2.49)">%2.49 Banka</button>
+          <button class="filter-btn" onclick="setFaiz(1.49)">%1.49 Arası</button>
+          <button class="filter-btn" onclick="setFaiz(1.89)">%1.89</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Hızlı Vade Seçimi</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="filter-btn" onclick="setVade(36)">36 Ay</button>
+          <button class="filter-btn" onclick="setVade(60)">60 Ay</button>
+          <button class="filter-btn active" onclick="setVade(72)">72 Ay</button>
+          <button class="filter-btn" onclick="setVade(120)">120 Ay</button>
+          <button class="filter-btn" onclick="setVade(180)">180 Ay</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="calc-result card">
+        <div class="result-big" id="resAylikTaksit">367.366 ₺</div>
+        <div class="result-label">AYLIK TAKSİT MİKTARI</div>
+        <div class="result-grid">
+          <div class="result-item">
+            <div class="r-lbl">Kredi Tutarı</div>
+            <div class="r-val" id="resKredi">8.365.700 ₺</div>
+          </div>
+          <div class="result-item">
+            <div class="r-lbl">Peşinat</div>
+            <div class="r-val" id="resPesinat">3.585.300 ₺</div>
+          </div>
+          <div class="result-item">
+            <div class="r-lbl">Toplam Geri Ödeme</div>
+            <div class="r-val" id="resToplam">26.450.592 ₺</div>
+          </div>
+          <div class="result-item">
+            <div class="r-lbl">Toplam Faiz Yükü</div>
+            <div class="r-val red" id="resFaizYuk">18.084.892 ₺</div>
+          </div>
+          <div class="result-item">
+            <div class="r-lbl">Efektif Maliyet</div>
+            <div class="r-val" id="resEfektif">%316.2</div>
+          </div>
+          <div class="result-item">
+            <div class="r-lbl">Faiz / Anapara</div>
+            <div class="r-val red" id="resFaizOran">%216.2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">Anapara & Faiz Dağılımı (Çeyrek Dönem)</div>
+        <canvas id="chartAmort" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Amortisasyon Tablosu — İlk 24 Ay Detay</div>
+    <div class="amort-scroll">
+      <table class="amort-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Taksit (₺)</th>
+            <th class="principal">Anapara (₺)</th>
+            <th class="interest">Faiz (₺)</th>
+            <th class="balance">Kalan Bakiye (₺)</th>
+            <th>Faiz Birikimi (₺)</th>
+            <th>Ödenen % (Anapara)</th>
+          </tr>
+        </thead>
+        <tbody id="amortBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SENARYOLAR ============ -->
+<div id="tab-senaryolar" class="tab-panel">
+  <div class="info-box info">
+    <strong>📋 Senaryo Analizi:</strong> Projeye özgü finansman modelleri ve banka kredisi modelleri karşılaştırmalı olarak analiz edilmiştir. Referans daire: A1-36 (3+1 TİP A, 146.6 m²)
+  </div>
+
+  <div class="scenario-grid">
+    <div class="scenario-card best">
+      <div class="sc-tag">✅ EN AVANTAJLI — PROJE MODELİ</div>
+      <h3>%0.59 FAİZ — 72 AY</h3>
+      <div class="sc-main">372.141 ₺</div>
+      <div class="sc-sub">/ AY TAKSİT</div>
+      <div class="sc-row"><span class="lbl">Satış Fiyatı</span><span class="val">15.225.279 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Peşinat (%25)</span><span class="val">3.806.320 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Kredi Tutarı</span><span class="val">11.418.959 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Toplam Ödeme</span><span class="val green">27.593.460 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Faiz Yükü</span><span class="val green">2.327.700 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Efektif Yıllık</span><span class="val green">%7.08</span></div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-tag">📌 PROJE MODELİ</div>
+      <h3>%0.59 FAİZ — 120 AY</h3>
+      <div class="sc-main">256.082 ₺</div>
+      <div class="sc-sub">/ AY TAKSİT</div>
+      <div class="sc-row"><span class="lbl">Satış Fiyatı</span><span class="val">19.131.437 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Peşinat (%25)</span><span class="val">4.782.859 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Kredi Tutarı</span><span class="val">14.348.578 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Toplam Ödeme</span><span class="val yellow">34.703.780 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Faiz Yükü</span><span class="val yellow">5.420.342 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Efektif Yıllık</span><span class="val yellow">%7.08</span></div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-tag">🏦 BANKA KREDİSİ</div>
+      <h3>%2.49 FAİZ — 72 AY</h3>
+      <div class="sc-main">627.480 ₺</div>
+      <div class="sc-sub">/ AY TAKSİT</div>
+      <div class="sc-row"><span class="lbl">Satış Fiyatı</span><span class="val">23.762.733 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Peşinat (%30)</span><span class="val">7.128.820 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Kredi Tutarı</span><span class="val">16.633.913 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Toplam Ödeme</span><span class="val red">52.867.360 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Faiz Yükü</span><span class="val red">29.104.627 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Efektif Yıllık</span><span class="val red">%29.88</span></div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-tag">🏦 BANKA KREDİSİ</div>
+      <h3>%2.49 FAİZ — 120 AY</h3>
+      <div class="sc-main">517.820 ₺</div>
+      <div class="sc-sub">/ AY TAKSİT</div>
+      <div class="sc-row"><span class="lbl">Satış Fiyatı</span><span class="val">29.848.020 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Peşinat (%30)</span><span class="val">8.954.406 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Kredi Tutarı</span><span class="val">20.893.614 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Toplam Ödeme</span><span class="val red">71.138.400 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Faiz Yükü</span><span class="val red">42.244.786 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Efektif Yıllık</span><span class="val red">%29.88</span></div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-tag">🔄 KARMA MODEL</div>
+      <h3>PEŞİN (18 AY VADE)</h3>
+      <div class="sc-main">8.942.600 ₺</div>
+      <div class="sc-sub">TOPLAM SATIŞ BEDELİ</div>
+      <div class="sc-row"><span class="lbl">Peşinat (%32.53)</span><span class="val">2.763.940 ₺</span></div>
+      <div class="sc-row"><span class="lbl">İlk 5 Ay (Aylık)</span><span class="val">1.117.092 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Son 12 Ay (Aylık)</span><span class="val">12.172 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Vade Sonu Toplam</span><span class="val yellow">8.495.470 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Faiz Yükü</span><span class="val green">0 ₺ (faizsiz)</span></div>
+      <div class="sc-row"><span class="lbl">Discount</span><span class="val green">-%5.0</span></div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-tag">💵 REEL DOLAR + %20 KAR</div>
+      <h3>$REEL — 72 AY</h3>
+      <div class="sc-main">367.366 ₺</div>
+      <div class="sc-sub">/ AY TAKSİT (₺ Karşılığı)</div>
+      <div class="sc-row"><span class="lbl">USD Kredi Tutarı</span><span class="val">347.347 $</span></div>
+      <div class="sc-row"><span class="lbl">Satış Fiyatı ($)</span><span class="val">~347.346 $</span></div>
+      <div class="sc-row"><span class="lbl">Satış Fiyatı (₺)</span><span class="val">15.225.279 ₺</span></div>
+      <div class="sc-row"><span class="lbl">Dolar Kuru</span><span class="val">43.83 ₺/$</span></div>
+      <div class="sc-row"><span class="lbl">Kur Riski</span><span class="val red">⚠️ Yüksek</span></div>
+      <div class="sc-row"><span class="lbl">Enflasyona Karşı</span><span class="val green">✅ Korumalı</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Senaryo Toplam Ödeme Karşılaştırması</div>
+    <canvas id="chartScenario" height="120"></canvas>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Aylık Taksit Karşılaştırması</div>
+      <canvas id="chartTaksit" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Vade Uzaması → Faiz Yükü Artışı</div>
+      <canvas id="chartVade" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DAİRE ENVANTERİ ============ -->
+<div id="tab-daireler" class="tab-panel">
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--accent)">
+      <div class="kpi-label">Toplam Envanter</div>
+      <div class="kpi-value">113</div>
+      <div class="kpi-sub">Daire (ILK Liste)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent2)">
+      <div class="kpi-label">Son Liste Daire</div>
+      <div class="kpi-value">47</div>
+      <div class="kpi-sub">Daire (Mayıs 2025)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent3)">
+      <div class="kpi-label">Ort. Ekspertiz Değeri</div>
+      <div class="kpi-value">13.1M</div>
+      <div class="kpi-sub">₺ — 2025 Pazar Değeri</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent4)">
+      <div class="kpi-label">Satılan Daire</div>
+      <div class="kpi-value">66</div>
+      <div class="kpi-sub">Aralık 2023 Sözleşme</div>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <span style="color:var(--muted);font-family:var(--mono);font-size:11px;">FİLTRE:</span>
+    <button class="filter-btn active" onclick="filterDaire('tum')">TÜM</button>
+    <button class="filter-btn" onclick="filterDaire('2+1')">2+1</button>
+    <button class="filter-btn" onclick="filterDaire('3+1')">3+1</button>
+    <button class="filter-btn" onclick="filterDaire('4+1')">4+1</button>
+    <button class="filter-btn" onclick="filterDaire('bahce')">BAHÇE</button>
+    <button class="filter-btn" onclick="filterDaire('dubleks')">DUBLEKS</button>
+    <input type="text" class="form-input" style="width:200px;padding:6px 12px;font-size:12px;" placeholder="Blok/BB No ara..." id="daire-search" oninput="filterDaire('arama')">
+  </div>
+
+  <div class="card">
+    <div class="card-title">Daire Envanteri — Ekspertiz & Finansman Analizi</div>
+    <div style="overflow-x:auto;">
+      <table class="apt-table" id="daireTable">
+        <thead>
+          <tr>
+            <th>BB No</th>
+            <th>Kat</th>
+            <th>Tip</th>
+            <th>Cephe</th>
+            <th>Brüt m²</th>
+            <th>Ekspertiz (₺)</th>
+            <th>₺/m²</th>
+            <th>Peşinat (%30)</th>
+            <th>Kredi (%0.59/72ay)</th>
+            <th>Aylık Taksit</th>
+            <th>Toplam Ödeme</th>
+            <th>Banka vs Proje</th>
+          </tr>
+        </thead>
+        <tbody id="daireBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PİYASA KARŞILAŞTIRMA ============ -->
+<div id="tab-piyasa" class="tab-panel">
+  <div class="info-box info">
+    <strong>📊 Piyasa Karşılaştırması:</strong> KİPTAŞ Pendik Arkatlı Evler, Emlak Konut ve MESA projeleri ile karşılaştırmalı olarak incelenmiştir.
+  </div>
+
+  <div class="comp-grid">
+    <div class="comp-card">
+      <div class="cc-title">KİPTAŞ Pendik (3+1)</div>
+      <div class="cc-val yellow">11.95M ₺</div>
+      <div class="cc-sub">2025 Ekspertiz | 146.6 m²</div>
+      <div class="cc-sub" style="margin-top:4px;">81.521 ₺/m²</div>
+    </div>
+    <div class="comp-card">
+      <div class="cc-title">Emlak Konut Arnavutköy</div>
+      <div class="cc-val blue">11.30M ₺</div>
+      <div class="cc-sub">4. Kat | 3+1 | 111.52 m²</div>
+      <div class="cc-sub" style="margin-top:4px;">101.331 ₺/m²</div>
+    </div>
+    <div class="comp-card">
+      <div class="cc-title">Göktürk Kemer Evleri</div>
+      <div class="cc-val red">33.00M ₺</div>
+      <div class="cc-sub">2+1 | 114.76 m²</div>
+      <div class="cc-sub" style="margin-top:4px;">287.557 ₺/m²</div>
+    </div>
+    <div class="comp-card">
+      <div class="cc-title">MESA Yenişehir Başakşehir</div>
+      <div class="cc-val green">20.28M ₺</div>
+      <div class="cc-sub">3+1 | 177.72 m²</div>
+      <div class="cc-sub" style="margin-top:4px;">114.119 ₺/m²</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">m² Birim Fiyat Karşılaştırması (₺/m²)</div>
+    <canvas id="chartPiyasa" height="120"></canvas>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px;">
+    <div class="card">
+      <div class="card-title">Piyasa Projeleri Detay Tablosu</div>
+      <table class="market-table">
+        <thead>
+          <tr>
+            <th>Proje</th>
+            <th>Tip</th>
+            <th>m²</th>
+            <th>Fiyat</th>
+            <th>₺/m²</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag-marka" style="border-color:var(--accent);color:var(--accent)">KİPTAŞ Pendik</span></td>
+            <td>3+1</td>
+            <td>146.6</td>
+            <td style="color:var(--accent)">11.95M ₺</td>
+            <td>81.521</td>
+            <td><span style="color:var(--accent3);font-size:11px;">✅ EN UYGUN m²</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag-marka">Emlak Konut Arnavutköy</span></td>
+            <td>3+1</td>
+            <td>111.52</td>
+            <td>11.30M ₺</td>
+            <td>101.331</td>
+            <td><span style="color:var(--accent);font-size:11px;">Orta Segment</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag-marka">Hoş Geldin Evim</span></td>
+            <td>Kampanya</td>
+            <td>—</td>
+            <td>15.00M ₺</td>
+            <td>—</td>
+            <td><span style="color:var(--muted);font-size:11px;">Özel Kampanya</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag-marka" style="border-color:var(--accent4);color:var(--accent4)">Göktürk Kemer Evleri</span></td>
+            <td>2+1</td>
+            <td>114.76</td>
+            <td>33.00M ₺</td>
+            <td>287.557</td>
+            <td><span style="color:var(--accent4);font-size:11px;">⚠️ Premium Lüks</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag-marka" style="border-color:var(--accent2);color:var(--accent2)">MESA Yenişehir</span></td>
+            <td>3+1</td>
+            <td>177.72</td>
+            <td>20.28M ₺</td>
+            <td>114.119</td>
+            <td><span style="color:var(--muted);font-size:11px;">Orta-Üst Segment</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">KİPTAŞ Ödeme Modeli vs Piyasa Standartları</div>
+      <div style="margin-top:12px;">
+        <div class="rec-item">
+          <div class="rec-num">→</div>
+          <div class="rec-text">KİPTAŞ Pendik'in 2025 ekspertiz değeri (11.95M₺) piyasanın altında <strong>m² fiyatı</strong> sunuyor. Arnavutköy projesinin m² fiyatı %24 daha yüksek.</div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">→</div>
+          <div class="rec-text">%0.59 proje faizi ile <strong>%2.49 banka faizine</strong> göre 72 ayda 26.4M₺ tasarruf sağlanabiliyor.</div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">→</div>
+          <div class="rec-text">Proje, <strong>Pendik lokasyonu</strong> ve İstanbul'un hızlı değerlenen koridorunda bulunması nedeniyle gelecek değer potansiyeli yüksek.</div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">→</div>
+          <div class="rec-text">18 ay vadeli peşin model, 2023'te imzalayanlara <strong>faizsiz ve erken teslimat avantajı</strong> sağladı.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAKRO VERİLER ============ -->
+<div id="tab-makro" class="tab-panel">
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--accent4)">
+      <div class="kpi-label">TÜFE Kümülatif (18 ay)</div>
+      <div class="kpi-value">+55.6%</div>
+      <div class="kpi-sub">Ara.2023 → May.2025</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent2)">
+      <div class="kpi-label">Dolar Değ. (18 ay)</div>
+      <div class="kpi-value">+36.4%</div>
+      <div class="kpi-sub">29.04 → 39.61 ₺/$</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent)">
+      <div class="kpi-label">Altın Değ. (18 ay)</div>
+      <div class="kpi-value">+123.9%</div>
+      <div class="kpi-sub">1906 → 4269 ₺/gr</div>
+    </div>
+    <div class="kpi" style="--kpi-color:var(--accent3)">
+      <div class="kpi-label">KİPTAŞ Değer Artışı</div>
+      <div class="kpi-value">+33.7%</div>
+      <div class="kpi-sub">Nominal ₺ Bazında</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Kur Sepeti Endeks Değişimi (Ara.2023 = 100)</div>
+      <canvas id="chartMakro" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Aylık TÜFE Verisi (%)</div>
+      <canvas id="chartTufe2" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Makroekonomik Veri Tablosu — TCMB & TÜİK Kaynaklı</div>
+    <div style="overflow-x:auto;">
+      <table class="macro-table">
+        <thead>
+          <tr>
+            <th>Gösterge</th>
+            <th>Ara.23</th>
+            <th>Oca.24</th>
+            <th>Şub.24</th>
+            <th>Mar.24</th>
+            <th>Nis.24</th>
+            <th>May.24</th>
+            <th>Haz.24</th>
+            <th>Tem.24</th>
+            <th>Ağu.24</th>
+            <th>Eyl.24</th>
+            <th>Eki.24</th>
+            <th>Kas.24</th>
+            <th>Ara.24</th>
+            <th>Oca.25</th>
+            <th>Şub.25</th>
+            <th>Mar.25</th>
+            <th>Nis.25</th>
+            <th>May.25</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Altın (₺/gr)</td>
+            <td>1.907</td><td>1.959</td><td>2.013</td><td>2.243</td><td>2.491</td><td>2.516</td>
+            <td>2.453</td><td>2.580</td><td>2.748</td><td>2.867</td><td>2.987</td><td>2.912</td>
+            <td>2.946</td><td>3.098</td><td>3.443</td><td>3.693</td><td>4.067</td><td>4.048</td>
+          </tr>
+          <tr>
+            <td>Dolar (₺/$)</td>
+            <td>29.04</td><td>30.18</td><td>30.90</td><td>32.40</td><td>32.57</td><td>32.21</td>
+            <td>32.78</td><td>33.03</td><td>33.83</td><td>34.01</td><td>34.26</td><td>34.46</td>
+            <td>35.13</td><td>35.59</td><td>36.32</td><td>37.99</td><td>38.09</td><td>39.61</td>
+          </tr>
+          <tr>
+            <td>Euro (₺/€)</td>
+            <td>31.85</td><td>32.86</td><td>33.37</td><td>35.12</td><td>34.70</td><td>34.98</td>
+            <td>35.13</td><td>35.98</td><td>37.48</td><td>37.97</td><td>37.16</td><td>36.37</td>
+            <td>36.50</td><td>36.75</td><td>37.91</td><td>41.22</td><td>43.35</td><td>45.64</td>
+          </tr>
+          <tr>
+            <td>TÜFE (%)</td>
+            <td>2.93</td><td>6.70</td><td>4.53</td><td>3.16</td><td>3.18</td><td>3.37</td>
+            <td>1.64</td><td>3.23</td><td>2.47</td><td>2.97</td><td>2.88</td><td>2.24</td>
+            <td>1.03</td><td>5.03</td><td>2.27</td><td>2.46</td><td>3.00</td><td>1.53</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="info-box danger" style="margin-top:16px;">
+    <strong>⚠️ Önemli Not:</strong> Sözleşme dönemi boyunca (Ara.2023 - May.2025) TL bazlı enflasyon %55.6 artarken, reel dolar bazlı fiyatlama ile yapılan işlemlerde bu enflasyonun etkisi büyük ölçüde absorbe edildi. %0.59 faizli proje modeli, Türkiye enflasyonu karşısında negatif reel faiz anlamına gelmekte olup alıcı açısından büyük avantaj sunmaktadır.
+  </div>
+</div>
+
+<!-- ============ TAVSİYE ============ -->
+<div id="tab-tavsiye" class="tab-panel">
+  <div class="rec-card">
+    <h2>⭐ ANALİST TAVSİYE RAPORU</h2>
+    <div class="rec-item">
+      <div class="rec-num">1</div>
+      <div class="rec-text"><strong>EN AVANTAJLI MODEL: %0.59 Faiz, 72 Ay Vade</strong><br>
+        Banka kredisine (%2.49/ay) kıyasla aynı daire için 72 ayda yaklaşık <strong>25-26M₺ tasarruf</strong> sağlanmaktadır. Proje finansmanı sunan %0.59 oran, enflasyon göz önüne alındığında fiilen negatif reel faiz anlamına gelmektedir. Bu modelin kullanımı kesinlikle öncelenmelidir.</div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">2</div>
+      <div class="rec-text"><strong>ÖDEME KAPASİTESİ EŞİĞİ:</strong><br>
+        %0.59/72 Ay modelinde aylık taksit yaklaşık <strong>370.000-420.000 ₺</strong> düzeyindedir. Bu tutar, alıcının net gelirinin en az %40'ını aşmamalıdır. Aylık 900.000 ₺ üzeri net gelir bu senaryo için önerilir. Hane geliri düşükse 120 aylık vade (~256.000 ₺/ay) daha uygun olacaktır.</div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">3</div>
+      <div class="rec-text"><strong>VADE UZATIMININ MALİYETİ:</strong><br>
+        72 ay'dan 120 ay'a geçmek aylık taksiti düşürse de (<strong>372K → 256K ₺</strong>), toplam ödemeyi 27.6M₺'dan 34.7M₺'ya çıkarmaktadır. Bu <strong>+7.1M₺ ek maliyet</strong> (Nisan 2025 değeriyle yaklaşık 160.000 USD) ciddi bir yük oluşturmaktadır.</div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">4</div>
+      <div class="rec-text"><strong>PEŞİNAT OPTİMİZASYONU:</strong><br>
+        Peşinat oranını artırmak (%25→%40), faiz yükünü doğrusal olarak azaltır. <strong>Her 5% ek peşinat</strong>, 72 ay sürede toplam faiz yükünü yaklaşık 1.2-1.8M₺ düşürür. Nakit reservi yeterliyse peşinatı maksimize etmek en rasyonel stratejidir.</div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">5</div>
+      <div class="rec-text"><strong>DEĞER ARTIŞ POTANSİYELİ:</strong><br>
+        2023'te alınan daireler 2025'te %33-40 değer kazandı. İstanbul Pendik bölgesi, Yavuz Sultan Selim Köprüsü aksı ve çevre ulaşım yatırımları göz önüne alındığında <strong>yıllık %15-20 değer artışı</strong> beklentisi makuldür. Bu, %0.59 faiz yükünden çok daha fazlasını karşılamaktadır.</div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">6</div>
+      <div class="rec-text"><strong>KUR RİSKİ (Dolar Bazlı Model):</strong><br>
+        Reel Dolar + %20 Kar modeli seçilirse, dolar kuru her <strong>1₺ artışında</strong> 347.000$ kredi için yaklaşık 347.000₺ ek yük binmektedir. Kur volatilitesi yüksek olduğundan bu model yalnızca dolar bazlı geliri olan alıcılara önerilir.</div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Karar Matrisi</div>
+      <div style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:12px;">Likidite Yüksek</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--accent3)">Peşin / 18 Ay Vade</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:12px;">Orta Gelir</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--accent)">%0.59 / 72 Ay</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:12px;">Düşük Peşinat</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--accent2)">%0.59 / 120 Ay</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:12px;">Dolar Geliri Var</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--accent)">Reel Dolar Modeli</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;">
+          <span style="color:var(--muted);font-size:12px;">Başka Seçenek Yok</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--accent4)">%2.49 Banka (Son Çare)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Faiz Yükü Özeti</div>
+      <div style="margin-top:8px;">
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;">%0.59 / 72 Ay</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--accent3)">2.3M ₺</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:8%;background:var(--accent3)"></div></div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;">%0.59 / 120 Ay</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--accent)">5.4M ₺</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:19%;background:var(--accent)"></div></div>
+        </div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;">%2.49 / 72 Ay</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--accent4)">29.1M ₺</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--accent4)"></div></div>
+        </div>
+        <div style="padding:10px 0;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;">%2.49 / 120 Ay</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--accent4)">42.2M ₺</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:100%;background:#5a1a28"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Özet Sonuç</div>
+      <div style="padding:12px 0;font-size:13px;line-height:1.8;">
+        <div style="margin-bottom:10px;padding:10px;background:var(--surface2);border-radius:6px;border-left:3px solid var(--accent3);">
+          <strong style="color:var(--accent3)">1. Tercih:</strong> Proje %0.59 faizi ile 72 ay vade + maksimum peşinat
+        </div>
+        <div style="margin-bottom:10px;padding:10px;background:var(--surface2);border-radius:6px;border-left:3px solid var(--accent);">
+          <strong style="color:var(--accent)">2. Tercih:</strong> Nakit varsa 18 ay vadeli peşin model (faizsiz)
+        </div>
+        <div style="padding:10px;background:var(--surface2);border-radius:6px;border-left:3px solid var(--accent2);">
+          <strong style="color:var(--accent2)">3. Tercih:</strong> Likidite sıkışıksa %0.59 / 120 ay (düşük taksit)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ========== DATA ==========
+const daireData = [
+  {bb:'A1-36', kat:'7.NK', tip:'3+1 TİP A', cephe:'K-B', m2:146.6, ekspertiz:11951000, listeFiyat:8942600},
+  {bb:'A1-40', kat:'8.NK', tip:'3+1 TİP A', cephe:'G-B', m2:146.6, ekspertiz:12198000, listeFiyat:8942600},
+  {bb:'A1-41', kat:'8.NK', tip:'3+1 TİP A', cephe:'K-B', m2:146.6, ekspertiz:11949000, listeFiyat:8942600},
+  {bb:'A1-42', kat:'8.NK', tip:'3+1 TİP B', cephe:'K-D', m2:137.46, ekspertiz:11282000, listeFiyat:8385060},
+  {bb:'A1-43', kat:'8.NK', tip:'3+1 TİP B', cephe:'G-D', m2:157.78, ekspertiz:13195000, listeFiyat:9624580},
+  {bb:'A1-45', kat:'9.NK', tip:'3+1 TİP A', cephe:'G-B', m2:146.6, ekspertiz:12312000, listeFiyat:8942600},
+  {bb:'A1-46', kat:'9.NK', tip:'3+1 TİP A', cephe:'K-B', m2:146.6, ekspertiz:12063000, listeFiyat:8942600},
+  {bb:'A1-50', kat:'10.NK', tip:'3+1 TİP A', cephe:'G-B', m2:146.6, ekspertiz:12426000, listeFiyat:8942600},
+  {bb:'A1-1', kat:'ZK', tip:'2+1 BAHÇE', cephe:'G-B', m2:137.23, ekspertiz:13135000, listeFiyat:null},
+  {bb:'A1-2', kat:'ZK', tip:'2+1 BAHÇE', cephe:'K-B', m2:137.23, ekspertiz:12859000, listeFiyat:null},
+  {bb:'A1-5', kat:'ZK', tip:'2+1 DUBLEKS', cephe:'G', m2:119.93, ekspertiz:10455000, listeFiyat:null},
+  {bb:'A1-60', kat:'12.NK', tip:'4+1 TİP A', cephe:'K-G-B', m2:313.97, ekspertiz:25713000, listeFiyat:null},
+  {bb:'A1-64', kat:'13.NK', tip:'4+1 TİP A', cephe:'K-G-B', m2:294.28, ekspertiz:24330000, listeFiyat:null},
+  {bb:'A1-65', kat:'13.NK', tip:'2+1 TİP G', cephe:'K-D', m2:125.87, ekspertiz:10625000, listeFiyat:null},
+  {bb:'A1-66', kat:'13.NK', tip:'2+1 TİP G', cephe:'G-D', m2:125.87, ekspertiz:10280000, listeFiyat:null},
+  {bb:'A2-3', kat:'ZK', tip:'2+1 BAHÇE', cephe:'G-D', m2:137.4, ekspertiz:13202000, listeFiyat:null},
+];
+
+// ========== TAB SWITCHING ==========
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(name === 'daireler') renderDaireler();
+}
+
+// ========== FORMAT ==========
+function fmt(n) {
+  if(n === null || n === undefined) return '—';
+  return Math.round(n).toLocaleString('tr-TR') + ' ₺';
+}
+function fmtN(n) {
+  if(n === null || n === undefined) return '—';
+  return Math.round(n).toLocaleString('tr-TR');
+}
+
+// ========== MORTGAGE CALC ==========
+function calcMortgage(principal, rate, months) {
+  if(rate === 0) return { monthly: principal / months, total: principal, interest: 0 };
+  const r = rate / 100;
+  const monthly = principal * r * Math.pow(1+r, months) / (Math.pow(1+r, months) - 1);
+  const total = monthly * months;
+  const interest = total - principal;
+  return { monthly, total, interest };
+}
+
+function calcAmortTable(principal, rate, months) {
+  const rows = [];
+  let balance = principal;
+  const r = rate / 100;
+  const monthly = calcMortgage(principal, rate, months).monthly;
+  let cumInterest = 0;
+  for(let i = 1; i <= months; i++) {
+    const interestPart = balance * r;
+    const principalPart = monthly - interestPart;
+    balance -= principalPart;
+    cumInterest += interestPart;
+    rows.push({ n: i, monthly, principalPart, interestPart, balance: Math.max(0, balance), cumInterest, paidPct: (1 - Math.max(0,balance)/principal) * 100 });
+  }
+  return rows;
+}
+
+// ========== HESAPLAMA ==========
+function hesapla() {
+  const fiyat = parseFloat(document.getElementById('inpFiyat').value) || 11951000;
+  const pesinatPct = parseFloat(document.getElementById('inpPesinat').value);
+  const faiz = parseFloat(document.getElementById('inpFaiz').value);
+  const vade = parseInt(document.getElementById('inpVade').value);
+  
+  document.getElementById('lblPesinat').textContent = '%' + pesinatPct;
+  document.getElementById('lblFaiz').textContent = '%' + faiz.toFixed(2);
+  document.getElementById('lblVade').textContent = vade + ' Ay';
+  document.getElementById('lblVadeYil').textContent = '= ' + (vade/12).toFixed(1) + ' Yıl';
+  document.getElementById('lblFaizYillik').textContent = 'Yıllık: %' + (faiz * 12).toFixed(2);
+  
+  const pesinat = fiyat * (pesinatPct / 100);
+  const kredi = fiyat - pesinat;
+  document.getElementById('lblPesinatTL').textContent = '= ' + fmtN(pesinat) + ' ₺';
+  
+  const { monthly, total, interest } = calcMortgage(kredi, faiz, vade);
+  
+  document.getElementById('resAylikTaksit').textContent = fmtN(monthly) + ' ₺';
+  document.getElementById('resKredi').textContent = fmt(kredi);
+  document.getElementById('resPesinat').textContent = fmt(pesinat);
+  document.getElementById('resToplam').textContent = fmt(total);
+  document.getElementById('resFaizYuk').textContent = fmt(interest);
+  document.getElementById('resEfektif').textContent = '%' + ((total/kredi)*100).toFixed(1);
+  document.getElementById('resFaizOran').textContent = '%' + ((interest/kredi)*100).toFixed(1);
+  
+  // Amortization table
+  const amortRows = calcAmortTable(kredi, faiz, Math.min(vade, 24));
+  const tbody = document.getElementById('amortBody');
+  tbody.innerHTML = '';
+  amortRows.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:var(--muted)">${row.n}</td>
+      <td>${fmtN(row.monthly)}</td>
+      <td class="principal">${fmtN(row.principalPart)}</td>
+      <td class="interest">${fmtN(row.interestPart)}</td>
+      <td class="balance">${fmtN(row.balance)}</td>
+      <td style="color:var(--muted)">${fmtN(row.cumInterest)}</td>
+      <td style="color:var(--accent3)">${row.paidPct.toFixed(1)}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Amortization chart update
+  updateAmortChart(kredi, faiz, vade);
+}
+
+function setFaiz(v) {
+  document.getElementById('inpFaiz').value = v;
+  hesapla();
+}
+function setVade(v) {
+  document.getElementById('inpVade').value = v;
+  hesapla();
+}
+
+// ========== DAİRE TABLE ==========
+let allDaireler = daireData;
+function renderDaireler(filter) {
+  let data = allDaireler;
+  if(filter === '2+1') data = data.filter(d => d.tip.includes('2+1') && !d.tip.includes('2+1 BAHÇE') && !d.tip.includes('DUBLEKS'));
+  else if(filter === '3+1') data = data.filter(d => d.tip.includes('3+1'));
+  else if(filter === '4+1') data = data.filter(d => d.tip.includes('4+1'));
+  else if(filter === 'bahce') data = data.filter(d => d.tip.includes('BAHÇE'));
+  else if(filter === 'dubleks') data = data.filter(d => d.tip.includes('DUBLEKS'));
+  else if(filter === 'arama') {
+    const q = document.getElementById('daire-search').value.toLowerCase();
+    data = data.filter(d => d.bb.toLowerCase().includes(q) || d.tip.toLowerCase().includes(q));
+  }
+  
+  const tbody = document.getElementById('daireBody');
+  tbody.innerHTML = '';
+  data.forEach(d => {
+    const kredi = d.ekspertiz * 0.7;
+    const { monthly } = calcMortgage(kredi, 0.59, 72);
+    const { monthly: bankMonthly } = calcMortgage(kredi, 2.49, 72);
+    const tasarruf = (bankMonthly - monthly) * 72;
+    const tipClass = d.tip.includes('3+1') ? 'tip-3p1' : d.tip.includes('2+1') ? 'tip-2p1' : 'tip-4p1';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-family:var(--mono);color:var(--accent)">${d.bb}</td>
+      <td style="color:var(--muted)">${d.kat}</td>
+      <td><span class="tip-badge ${tipClass}">${d.tip}</span></td>
+      <td style="color:var(--muted)">${d.cephe}</td>
+      <td style="font-family:var(--mono)">${d.m2}</td>
+      <td style="font-family:var(--mono);color:var(--accent2)">${fmtN(d.ekspertiz)}</td>
+      <td style="font-family:var(--mono)">${fmtN(d.ekspertiz/d.m2)}</td>
+      <td style="font-family:var(--mono)">${fmtN(d.ekspertiz*0.3)}</td>
+      <td style="font-family:var(--mono)">${fmtN(kredi)}</td>
+      <td style="font-family:var(--mono);color:var(--accent3)">${fmtN(monthly)}</td>
+      <td style="font-family:var(--mono)">${fmtN(calcMortgage(kredi,0.59,72).total)}</td>
+      <td style="font-family:var(--mono);color:var(--accent4)">-${fmtN(tasarruf)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterDaire(f) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  renderDaireler(f);
+}
+
+// ========== CHARTS ==========
+let charts = {};
+
+function destroyChart(id) {
+  if(charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+// Amortization chart
+let amortChart;
+function updateAmortChart(principal, rate, months) {
+  const quarters = [];
+  const principalData = [];
+  const interestData = [];
+  const rows = calcAmortTable(principal, rate, months);
+  for(let i = 0; i < rows.length; i += Math.max(1, Math.floor(months/12))) {
+    quarters.push('Ay ' + rows[i].n);
+    principalData.push(Math.round(rows[i].principalPart));
+    interestData.push(Math.round(rows[i].interestPart));
+  }
+  const ctx = document.getElementById('chartAmort').getContext('2d');
+  if(amortChart) amortChart.destroy();
+  amortChart = new Chart(ctx, {
+    type:'bar',
+    data: {
+      labels: quarters,
+      datasets: [
+        { label:'Anapara', data:principalData, backgroundColor:'rgba(74,158,232,0.7)' },
+        { label:'Faiz', data:interestData, backgroundColor:'rgba(232,74,106,0.7)' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{ labels:{ color:'#6b7280', font:{size:11} } } },
+      scales:{
+        x:{ ticks:{color:'#6b7280',font:{size:10}}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280',font:{size:10},callback:v=>fmtN(v)}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+}
+
+function initCharts() {
+  const chartDefaults = { color:'#6b7280' };
+  Chart.defaults.color = '#6b7280';
+  Chart.defaults.borderColor = '#252a32';
+  Chart.defaults.font.family = "'DM Mono', monospace";
+
+  // Monthly comparison chart
+  const ctx1 = document.getElementById('chartMonthly').getContext('2d');
+  charts.monthly = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: ['%0.59 / 72 Ay', '%0.59 / 120 Ay', '%2.49 / 72 Ay', '%2.49 / 120 Ay'],
+      datasets: [{
+        label: 'Aylık Taksit (₺)',
+        data: [372141, 256082, 627480, 517820],
+        backgroundColor: ['rgba(74,232,151,0.7)', 'rgba(74,232,151,0.4)', 'rgba(232,74,106,0.7)', 'rgba(232,74,106,0.4)'],
+        borderColor: ['#4ae897', '#4ae897', '#e84a6a', '#e84a6a'],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280'}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280', callback:v=>fmtN(v)+'₺'}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Total payment chart
+  const ctx2 = document.getElementById('chartTotal').getContext('2d');
+  charts.total = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: ['%0.59/72ay', '%0.59/120ay', '%2.49/72ay', '%2.49/120ay'],
+      datasets: [
+        { label:'Anapara', data:[11418959, 14348578, 16633913, 20893614], backgroundColor:'rgba(74,158,232,0.7)' },
+        { label:'Faiz Yükü', data:[2327700, 5420342, 29104627, 42244786], backgroundColor:'rgba(232,74,106,0.7)' }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'#6b7280', font:{size:11} } } },
+      scales:{
+        x:{ stacked:true, ticks:{color:'#6b7280'}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ stacked:true, ticks:{color:'#6b7280', callback:v=>fmtN(v)}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Pie chart
+  const ctx3 = document.getElementById('chartPie').getContext('2d');
+  charts.pie = new Chart(ctx3, {
+    type:'doughnut',
+    data: {
+      labels:['Peşinat (%32.5)', 'İlk 5 Ay Taksit', 'Son 12 Ay Taksit'],
+      datasets:[{ data:[2763940, 5585461, 146069], backgroundColor:['#e8b14a','#4a9ee8','#4ae897'], borderWidth:0 }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ color:'#6b7280', font:{size:11}, padding:12 } } }
+    }
+  });
+
+  // Kur chart
+  const kurDolar = [29.04,30.18,30.90,32.40,32.57,32.21,32.78,33.03,33.83,34.01,34.26,34.46,35.13,35.59,36.32,37.99,38.09,39.61];
+  const kurLabels = ['Ara23','Oca24','Şub24','Mar24','Nis24','May24','Haz24','Tem24','Ağu24','Eyl24','Eki24','Kas24','Ara24','Oca25','Şub25','Mar25','Nis25','May25'];
+  const ctx4 = document.getElementById('chartKur').getContext('2d');
+  charts.kur = new Chart(ctx4, {
+    type:'line',
+    data: {
+      labels: kurLabels,
+      datasets:[{
+        label:'Dolar (₺)',
+        data: kurDolar,
+        borderColor:'#4a9ee8', backgroundColor:'rgba(74,158,232,0.1)', tension:0.4, fill:true, pointRadius:2
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280',font:{size:9}}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280'}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // TÜFE chart
+  const tufeData = [2.93,6.70,4.53,3.16,3.18,3.37,1.64,3.23,2.47,2.97,2.88,2.24,1.03,5.03,2.27,2.46,3.00,1.53];
+  const ctx5 = document.getElementById('chartTufe').getContext('2d');
+  charts.tufe = new Chart(ctx5, {
+    type:'bar',
+    data: {
+      labels: kurLabels,
+      datasets:[{
+        label:'TÜFE (%)',
+        data: tufeData,
+        backgroundColor: tufeData.map(v => v > 4 ? 'rgba(232,74,106,0.8)' : v > 2.5 ? 'rgba(232,177,74,0.7)' : 'rgba(74,232,151,0.7)')
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280',font:{size:9}}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280',callback:v=>v+'%'}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Scenario comparison
+  const ctxSc = document.getElementById('chartScenario').getContext('2d');
+  charts.scenario = new Chart(ctxSc, {
+    type:'bar',
+    data: {
+      labels:['%0.59 / 72 Ay\n(EN AVANTAJLI)', '%0.59 / 120 Ay', 'Peşin 18 Ay', '%2.49 / 72 Ay', '%2.49 / 120 Ay'],
+      datasets:[{
+        label:'Toplam Ödeme (₺)',
+        data:[27593460, 34703780, 8495470, 52867360, 71138400],
+        backgroundColor:['rgba(74,232,151,0.8)', 'rgba(74,232,151,0.5)', 'rgba(74,158,232,0.8)', 'rgba(232,74,106,0.6)', 'rgba(232,74,106,0.9)'],
+        borderRadius:4
+      }]
+    },
+    options: {
+      indexAxis:'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, datalabels:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280', callback:v=>fmtN(v)}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#e8eaf0'}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Taksit chart
+  const ctxT = document.getElementById('chartTaksit').getContext('2d');
+  charts.taksit = new Chart(ctxT, {
+    type:'bar',
+    data: {
+      labels:['%0.59\n72 Ay','%0.59\n120 Ay','%1.49\n72 Ay','%1.89\n72 Ay','%2.49\n72 Ay','%2.49\n120 Ay'],
+      datasets:[{
+        label:'Aylık Taksit (₺)',
+        data:[372141, 256082, 449230, 492800, 627480, 517820],
+        backgroundColor:['#4ae897','#4ae897','#e8b14a','#e8b14a','#e84a6a','#e84a6a'],
+        borderRadius:4
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280'}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280', callback:v=>fmtN(v)}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Vade vs Faiz chart
+  const ctxV = document.getElementById('chartVade').getContext('2d');
+  const vadeler = [12,24,36,48,60,72,84,96,108,120,144,180,240];
+  const toplamlar059 = vadeler.map(v => calcMortgage(11418959, 0.59, v).total);
+  const toplamlar249 = vadeler.map(v => calcMortgage(11418959, 2.49, v).total);
+  charts.vade = new Chart(ctxV, {
+    type:'line',
+    data: {
+      labels: vadeler.map(v => v+' Ay'),
+      datasets:[
+        { label:'%0.59 Faiz', data:toplamlar059, borderColor:'#4ae897', backgroundColor:'rgba(74,232,151,0.1)', tension:0.4, fill:true, pointRadius:3 },
+        { label:'%2.49 Faiz', data:toplamlar249, borderColor:'#e84a6a', backgroundColor:'rgba(232,74,106,0.1)', tension:0.4, fill:true, pointRadius:3 }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'#6b7280', font:{size:11} } } },
+      scales:{
+        x:{ ticks:{color:'#6b7280',font:{size:10}}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280', callback:v=>fmtN(v)}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Piyasa chart
+  const ctxP = document.getElementById('chartPiyasa').getContext('2d');
+  charts.piyasa = new Chart(ctxP, {
+    type:'bar',
+    data: {
+      labels:['KİPTAŞ Pendik\n3+1', 'Emlak Konut\nArnavutköy 3+1', 'MESA Başakşehir\n3+1', 'Göktürk Kemer\n2+1'],
+      datasets:[{
+        label:'₺/m²',
+        data:[81521, 101331, 114119, 287557],
+        backgroundColor:['rgba(74,232,151,0.8)', 'rgba(74,158,232,0.7)', 'rgba(232,177,74,0.7)', 'rgba(232,74,106,0.8)'],
+        borderRadius:4
+      }]
+    },
+    options: {
+      indexAxis:'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280', callback:v=>fmtN(v)+'₺'}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#e8eaf0'}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Makro chart
+  const ctxM = document.getElementById('chartMakro').getContext('2d');
+  const altinRaw = [1906.91,1959.17,2013.32,2242.84,2490.71,2515.87,2453.1,2579.82,2747.59,2867.24,2987.17,2911.79,2946.01,3098.08,3443.2,3693.29,4066.53,4047.51];
+  const dolarRaw = [29.04,30.18,30.90,32.40,32.57,32.21,32.78,33.03,33.83,34.01,34.26,34.46,35.13,35.59,36.32,37.99,38.09,39.61];
+  const altinIdx = altinRaw.map(v => (v/altinRaw[0])*100);
+  const dolarIdx = dolarRaw.map(v => (v/dolarRaw[0])*100);
+  const tufeIdx = [100,106.7,111.5,115.0,118.7,122.7,124.7,128.7,131.9,135.8,139.7,142.8,144.3,151.6,155.0,158.8,163.5,166.0];
+  charts.makro = new Chart(ctxM, {
+    type:'line',
+    data: {
+      labels: kurLabels,
+      datasets:[
+        { label:'Altın Endeks', data:altinIdx, borderColor:'#e8b14a', tension:0.4, pointRadius:2 },
+        { label:'Dolar Endeks', data:dolarIdx, borderColor:'#4a9ee8', tension:0.4, pointRadius:2 },
+        { label:'TÜFE Kümülatif', data:tufeIdx, borderColor:'#e84a6a', tension:0.4, pointRadius:2, borderDash:[5,3] }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'#6b7280', font:{size:11} } } },
+      scales:{
+        x:{ ticks:{color:'#6b7280',font:{size:9}}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280', callback:v=>v.toFixed(0)}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // TÜFE2
+  const ctxT2 = document.getElementById('chartTufe2').getContext('2d');
+  charts.tufe2 = new Chart(ctxT2, {
+    type:'bar',
+    data: {
+      labels: kurLabels,
+      datasets:[{
+        label:'TÜFE Aylık (%)',
+        data: tufeData,
+        backgroundColor: tufeData.map(v => v > 4 ? 'rgba(232,74,106,0.8)' : v > 2.5 ? 'rgba(232,177,74,0.7)' : 'rgba(74,232,151,0.7)'),
+        borderRadius:3
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{color:'#6b7280',font:{size:9}}, grid:{color:'rgba(37,42,50,0.8)'} },
+        y:{ ticks:{color:'#6b7280', callback:v=>v+'%'}, grid:{color:'rgba(37,42,50,0.8)'} }
+      }
+    }
+  });
+
+  // Init calculator
+  hesapla();
+  renderDaireler();
+}
+
+window.addEventListener('load', initCharts);
+</script>
+</body>
+</html>
